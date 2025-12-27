@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  vision-engine:
+    build: .
+    container_name: vision_analytics_engine
+    restart: always
+    volumes:
+      - ./src:/app/src
+      # Map a video file or device for input
+      # For webcam access on Linux (uncomment below):
+      # - /dev/video0:/dev/video0
+    # privileged: true # Needed for hardware access like cameras on some systems
+    depends_on:
+      - mqtt
+    environment:
+      - MQTT_BROKER_HOST=mqtt
+      - MQTT_BROKER_PORT=1883
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: edge_mqtt_broker
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
